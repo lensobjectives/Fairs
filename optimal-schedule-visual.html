@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Art Fair Schedule 2027</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Garamond', serif;
+            line-height: 1.8;
+            color: #d4af37;
+            background: #0a0a0a;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: #1a1a1a;
+            box-shadow: 0 10px 40px rgba(212, 175, 55, 0.2);
+        }
+
+        header {
+            background: #000;
+            color: #d4af37;
+            padding: 60px 40px;
+            text-align: center;
+            border-bottom: 4px solid #d4af37;
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            letter-spacing: 1px;
+        }
+
+        .content {
+            padding: 50px 40px;
+            background: #0f0f0f;
+        }
+
+        h2 {
+            font-size: 2.2em;
+            color: #d4af37;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #d4af37;
+        }
+
+        .schedule-header {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+            background: #1a1a1a;
+            padding: 25px;
+            border: 2px solid #d4af37;
+            position: sticky;
+            top: 20px;
+            z-index: 10;
+            transition: transform 0.8s ease, opacity 0.8s ease;
+        }
+
+        .schedule-header.stats-hidden {
+            transform: translateY(-20px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .stat-label {
+            font-size: 0.95em;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #d4af37;
+            transition: color 0.2s;
+        }
+
+        .fairs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .fair-card {
+            border: 2px solid #333;
+            background: #1a1a1a;
+            transition: all 0.3s;
+            overflow: hidden;
+        }
+
+        .fair-card:hover {
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+            border-color: #d4af37;
+        }
+
+        .fair-card.is-off {
+            opacity: 0.55;
+        }
+
+        .fair-card.no-options {
+            border-style: dashed;
+            opacity: 0.55;
+        }
+
+        .fair-header {
+            background: #000;
+            color: #d4af37;
+            padding: 20px;
+            border-bottom: 3px solid #d4af37;
+        }
+
+        .fair-date {
+            font-size: 0.95em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .fair-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .fair-location {
+            font-size: 0.9em;
+            opacity: 0.85;
+        }
+
+        .fair-body {
+            padding: 25px;
+        }
+
+        .choice-toggle {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .choice-btn {
+            padding: 6px 14px;
+            border: 2px solid #d4af37;
+            background: transparent;
+            color: #d4af37;
+            font-size: 0.8em;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: 'Georgia', serif;
+            transition: all 0.2s;
+        }
+
+        .choice-btn:hover {
+            background: rgba(212, 175, 55, 0.2);
+        }
+
+        .choice-btn.active {
+            background: #d4af37;
+            color: #000;
+        }
+
+        .choice-btn.off-btn {
+            border-color: #777;
+            color: #999;
+        }
+
+        .choice-btn.off-btn.active {
+            background: #555;
+            border-color: #555;
+            color: #fff;
+        }
+
+        .apply-row {
+            margin-bottom: 20px;
+        }
+
+        .apply-btn {
+            padding: 6px 14px;
+            border: 2px solid #4a7a4a;
+            background: transparent;
+            color: #7fc97f;
+            font-size: 0.8em;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: 'Georgia', serif;
+            transition: all 0.2s;
+        }
+
+        .apply-btn:hover {
+            background: rgba(127, 201, 127, 0.15);
+        }
+
+        .apply-btn.active {
+            background: #4a7a4a;
+            border-color: #4a7a4a;
+            color: #fff;
+        }
+
+        .fair-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+
+        .meta-item {
+            font-size: 0.95em;
+        }
+
+        .meta-item.meta-sub .meta-value {
+            font-size: 1em;
+        }
+
+        .meta-label {
+            color: #999;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 0.5px;
+        }
+
+        .meta-value {
+            color: #d4af37;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .fair-reason {
+            background: #0f0f0f;
+            padding: 15px;
+            border-left: 4px solid #d4af37;
+        }
+
+        .reason-label {
+            font-size: 0.85em;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+            font-weight: bold;
+        }
+
+        .reason-text {
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: #ccc;
+        }
+
+        .off-message {
+            color: #999;
+            font-style: italic;
+            padding: 10px 0;
+        }
+
+        section {
+            margin: 40px 0;
+        }
+
+        h3 {
+            font-size: 1.5em;
+            color: #d4af37;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        .export-row {
+            text-align: center;
+            margin: 20px 0 40px;
+        }
+
+        .export-btn {
+            padding: 16px 45px;
+            border: 2px solid #d4af37;
+            background: #1a1a1a;
+            color: #d4af37;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+            font-family: 'Georgia', serif;
+        }
+
+        .export-btn:hover {
+            background: #d4af37;
+            color: #000;
+        }
+
+        .reset-link {
+            margin-top: 15px;
+        }
+
+        .reset-link a {
+            color: #999;
+            font-size: 0.9em;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .reset-link a:hover {
+            color: #d4af37;
+        }
+
+        .cta-section {
+            background: #000;
+            color: #d4af37;
+            padding: 50px;
+            margin: 50px 0;
+            text-align: center;
+            border: 3px solid #d4af37;
+        }
+
+        .cta-section h3 {
+            color: #d4af37;
+            border-bottom-color: #666;
+            margin-bottom: 20px;
+        }
+
+        .cta-section p {
+            font-size: 1.15em;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        footer {
+            background: #000;
+            color: #d4af37;
+            padding: 25px;
+            text-align: center;
+            font-size: 0.95em;
+            letter-spacing: 0.5px;
+            border-top: 2px solid #d4af37;
+        }
+
+        p {
+            color: #ccc;
+        }
+
+        p strong {
+            color: #d4af37;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+
+            .fairs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .schedule-header {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ART FAIR SCHEDULE 2027</h1>
+            <p>FULL SEASON CALENDAR • TOGGLE EACH WEEK'S CHOICE</p>
+        </header>
+
+        <div class="content">
+            <h2>WEEK-BY-WEEK PLANNER</h2>
+            <p>Every card below is one week of the 2027 season. The 1ST/2ND/3RD/OFF buttons pick which show you're planning to attend that week. The separate green APPLY button marks whether you're submitting an application for whichever show is currently shown — toggle it on more than one choice per week to hedge your applications. Application fees are paid up front regardless of acceptance, so they're totaled separately from booth fees below. Median Income is the fair city's median household income — both fee and income figures are sourced directly from the working spreadsheet.</p>
+
+            <div class="schedule-header" id="scheduleStatsBar">
+                <div class="stat">
+                    <div class="stat-label">Booth Fee Total</div>
+                    <div class="stat-value" id="statBooth">$0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Application Fees</div>
+                    <div class="stat-value" id="statAppFees">$0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Combined Total</div>
+                    <div class="stat-value" id="statCombined">$0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Fairs Selected</div>
+                    <div class="stat-value" id="statFairs">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Artists Reached</div>
+                    <div class="stat-value" id="statArtists">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Weeks With No Pick</div>
+                    <div class="stat-value" id="statOff">0</div>
+                </div>
+            </div>
+
+            <div class="fairs-grid" id="fairsGrid"></div>
+
+            <div class="export-row">
+                <button id="exportCsvBtn" class="export-btn">EXPORT MY PICKS TO CSV</button>
+                <div class="reset-link"><a href="#" id="resetBtn">Reset all picks to defaults</a></div>
+            </div>
+
+            <!-- CTA -->
+            <div class="cta-section">
+                <h3>NEXT STEPS</h3>
+                <p><strong>1. Start from the defaults:</strong> every week opens on its 1st choice — swap or turn off week by week to fit your budget and travel appetite.</p>
+                <p><strong>2. Watch deadlines:</strong> most Amdur Productions shows share a Jan 18, 2027 deadline — apply to several at once rather than sequentially.</p>
+                <p><strong>3. Mind the one open week:</strong> Sept 18–19 has no non-Mag-Mile pick in the current dataset.</p>
+                <p><strong>4. Minneapolis discipline:</strong> only City of Lakes (Oct 9–10) defaults as a pick — Sculpture Garden and Minnehaha Falls default to 2nd choice by design, not by weakness.</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>2027 ART FAIR STRATEGY • BLACK & GOLD • LIVE BUDGET CALCULATOR</p>
+        </footer>
+    </div>
+
+    <script>
+        // cost = booth_fee + application_jury_fee (combined total, per fair, from the source spreadsheet)
+        // income = median household income for the fair's city, from the Income column in
+        // "1Working Art Fair List.numbers" (authoritative; not a web estimate)
+        const weeks = [
+            { date: `MAY 1–2, 2027`, options: [
+                { name: `Deer Park Art Show`, location: `Deer Park, Illinois`, boothFee: 550, appFee: 25, income: 170258, applicants: 100, exempt: 10, artists: 65, reason: `11th Annual, Amdur Productions. Wealthy suburban community. Opens the season early with minimal competition.` },
+                { name: `Art in the Castle`, location: `Charlevoix, Michigan`, boothFee: 435, appFee: 35, income: 47917, applicants: 125, exempt: 8, artists: 50, reason: `Indoor show at Castle Farms — different region, same weekend, built-in low ceiling (8ft, no tent frames).` }
+            ]},
+            { date: `MAY 8–9, 2027`, options: [
+                { name: `Minneapolis Sculpture Garden Art Fair`, location: `Minneapolis, Minnesota`, boothFee: 425, appFee: 40, income: 80846, applicants: 465, exempt: 3, artists: 190, reason: `Voted #1 Art Fair in the Nation (Sunshine Artist 2025). Larger capacity (190 artists) and national prestige outweigh Northbrook's higher local income for this slot.` },
+                { name: `Northbrook Art in the Park`, location: `Northbrook, Illinois`, boothFee: 525, appFee: 30, income: 157782, applicants: 130, exempt: 12, artists: 80, reason: `7th Annual, Amdur Productions. Nearly double the median household income of Sculpture Garden's audience — strong backup if you want to optimize for buyer income instead of scale.` }
+            ]},
+            { date: `MAY 15–16, 2027`, options: [
+                { name: `Lincoln Roscoe Art & Craft Fair`, location: `Chicago, Illinois`, boothFee: 550, appFee: 30, income: 82429, applicants: 150, exempt: 20, artists: 100, reason: `Amdur Productions, 40+ years. Chicago market access at a fraction of Mag Mile's cost.` },
+                { name: `Springfield Old Capitol Art Fair`, location: `Springfield, Illinois`, boothFee: 350, appFee: 40, income: 66064, applicants: 140, exempt: 22, artists: 125, reason: `60+ year tradition, 30,000+ attendees — downstate IL, exact same dates.` }
+            ]},
+            { date: `MAY 22–23, 2027`, options: [
+                { name: `Morning Glory Art Fair`, location: `Milwaukee, Wisconsin`, boothFee: 470, appFee: 40, income: 54234, applicants: 250, exempt: 9, artists: 130, reason: `52nd Annual, presented by Wisconsin Craft (non-profit). Replaces Spring Magnificent Mile for this weekend.` }
+            ]},
+            { date: `MAY 29–30, 2027`, options: [
+                { name: `Barrington Art Festival`, location: `Barrington, Illinois`, boothFee: 625, appFee: 30, income: 147989, applicants: 200, exempt: 20, artists: 120, reason: `18th Annual, Amdur Productions. Free admission, wealthy suburb.` },
+                { name: `St. Charles Fine Art Show`, location: `St. Charles, Illinois`, boothFee: 450, appFee: 40, income: 114300, applicants: 200, exempt: 65, artists: 75, reason: `29th Annual, Fox River, 20,000+ attendees, exact same dates.` }
+            ]},
+            { date: `JUNE 4–6, 2027`, options: [
+                { name: `Edina Art Fair`, location: `Edina, Minnesota`, boothFee: 600, appFee: 50, income: 128767, applicants: 600, exempt: 8, artists: 250, reason: `Top 100 nationally ranked. Established reputation draws serious collectors.` },
+                { name: `Deerfield Art Festival`, location: `Deerfield, Illinois`, boothFee: 550, appFee: 30, income: 181660, applicants: 130, exempt: 10, artists: 90, reason: `Exact overlapping dates (June 5–6), easier acceptance.` },
+                { name: `57th Street Art Fair`, location: `Chicago, Illinois`, boothFee: 450, appFee: 45, income: 82429, applicants: 400, exempt: 140, artists: 75, reason: `80th Annual — oldest juried art fair in the Midwest, Hyde Park.` }
+            ]},
+            { date: `JUNE 12–13, 2027`, options: [
+                { name: `Old Town Art Fair`, location: `Chicago, Illinois`, boothFee: 800, appFee: 50, income: 82429, applicants: 850, exempt: 40, artists: 235, reason: `75+ year tradition, volunteer-led Old Town Triangle Association. Largest capacity of three fairs this weekend.` },
+                { name: `Wells Street Art Festival`, location: `Chicago, Illinois`, boothFee: 790, appFee: 35, income: 82429, applicants: 300, exempt: 0, artists: 200, reason: `52nd Annual, also in Old Town — similar prestige, same weekend.` },
+                { name: `Art in the Village`, location: `Winnetka, Illinois`, boothFee: 525, appFee: 45, income: 247803, applicants: 130, exempt: 8, artists: 75, reason: `15th Annual, Hubbard Woods Park, smaller but easier acceptance.` }
+            ]},
+            { date: `JUNE 18–20, 2027`, options: [
+                { name: `East Grand Rapids Fine Art Fair`, location: `East Grand Rapids, Michigan`, boothFee: 400, appFee: 40, income: 166610, applicants: 250, exempt: 3, artists: 100, reason: `Guild of Artists & Artisans produced (reliable quality). Best cost-to-prestige ratio.` },
+                { name: `Gold Coast Art Fair`, location: `Chicago, Illinois`, boothFee: 775, appFee: 35, income: 82429, applicants: 300, exempt: 20, artists: 200, reason: `69th Annual, "Granddaddy of American Art Festivals," near The Bean/Buckingham Fountain.` },
+                { name: `Lakefront Festival of Art`, location: `Milwaukee, Wisconsin`, boothFee: 575, appFee: 45, income: 54234, applicants: 1000, exempt: 8, artists: 145, reason: `60+ year festival at the Milwaukee Art Museum.` }
+            ]},
+            { date: `JUNE 25–27, 2027`, options: [
+                { name: `Grand Haven Art Festival`, location: `Grand Haven, Michigan`, boothFee: 300, appFee: 35, income: 60669, applicants: 250, exempt: 12, artists: 96, reason: `66th Annual, ranked Top 200 (Sunshine Artist). Waterfront prestige location.` }
+            ]},
+            { date: `JULY 3–4, 2027`, options: [
+                { name: `Lincolnshire Art Festival`, location: `Lincolnshire, Illinois`, boothFee: 525, appFee: 25, income: 185580, applicants: 100, exempt: 10, artists: 65, reason: `30th Annual. Suburban strength, Amdur Productions. Good for newbies.` },
+                { name: `West Shore Art Fair`, location: `Ludington, Michigan`, boothFee: 300, appFee: 40, income: 46411, applicants: 175, exempt: 12, artists: 100, reason: `59th Annual, Lake Michigan lakeshore market.` },
+                { name: `Village Square Art & Craft Fair`, location: `Saugatuck, Michigan`, boothFee: 150, appFee: 30, income: 121178, applicants: 300, exempt: 10, artists: 90, reason: `Cheapest fair in the dataset, small scale, July 3rd only (single day).` }
+            ]},
+            { date: `JULY 10–11, 2027`, options: [
+                { name: `Art Fair on the Square`, location: `Madison, Wisconsin`, boothFee: 710, appFee: 40, income: 78050, applicants: 1000, exempt: 65, artists: 350, reason: `69th Annual, MMoCA. Flagship show with 1,000+ applications. Your credibility anchor.` },
+                { name: `Krasl Art Fair on the Bluff`, location: `St. Joseph, Michigan`, boothFee: 550, appFee: 50, income: 84057, applicants: 475, exempt: 12, artists: 175, reason: `Scenic Lake Michigan bluff location, 23,000+ attendees.` },
+                { name: `Whitefish Bay Art Fest`, location: `Whitefish Bay, Wisconsin`, boothFee: 525, appFee: 30, income: 157109, applicants: 170, exempt: 12, artists: 103, reason: `8th Annual, Amdur Productions.` }
+            ]},
+            { date: `JULY 15–18, 2027`, options: [
+                { name: `Ann Arbor Street Art Fair (The Original)`, location: `Ann Arbor, Michigan`, boothFee: 725, appFee: 55, income: 82212, applicants: 800, exempt: 70, artists: 222, reason: `68th Annual nonprofit fair, one of three concurrent Ann Arbor fairs (~400,000 visitors). Used instead of Minnehaha Falls to keep Minneapolis out of a second default pick.` },
+                { name: `Minnehaha Falls Art Fair`, location: `Minneapolis, Minnesota`, boothFee: 425, appFee: 40, income: 80846, applicants: 545, exempt: 3, artists: 230, reason: `#5 nationally ranked (Sunshine Artist 2025). Strong show, kept as 2nd choice by design.` },
+                { name: `Southport Art Fest`, location: `Chicago, Illinois`, boothFee: 550, appFee: 30, income: 82429, applicants: 200, exempt: 12, artists: 133, reason: `Overlaps the tail end of this weekend (July 17–18), Amdur Productions.` }
+            ]},
+            { date: `JULY 24–25, 2027`, options: [
+                { name: `Geneva Arts Fair`, location: `Geneva, Illinois`, boothFee: 500, appFee: 50, income: 144341, applicants: 300, exempt: 10, artists: 180, reason: `25th Annual. All-original work requirement (quality filter = serious buyers).` },
+                { name: `Glencoe Festival of Art`, location: `Glencoe, Illinois`, boothFee: 650, appFee: 35, income: 250001, applicants: 200, exempt: 12, artists: 116, reason: `18th Annual, Amdur Productions, exact same dates.` }
+            ]},
+            { date: `JULY 31–AUGUST 1, 2027`, options: [
+                { name: `Art at the Glen`, location: `Glenview, Illinois`, boothFee: 695, appFee: 40, income: 143056, applicants: 200, exempt: 12, artists: 140, reason: `24th Annual, Amdur Productions. Upscale mixed-use development.` }
+            ]},
+            { date: `AUGUST 7–8, 2027`, options: [
+                { name: `Wilmette Art Fair`, location: `Wilmette, Illinois`, boothFee: 550, appFee: 30, income: 190662, applicants: 240, exempt: 12, artists: 115, reason: `5th Annual, Amdur Productions. North Shore suburban show, all mediums accepted.` }
+            ]},
+            { date: `AUGUST 14–15, 2027`, options: [
+                { name: `Charlevoix Waterfront Art Fair`, location: `Charlevoix, Michigan`, boothFee: 225, appFee: 40, income: 47917, applicants: 175, exempt: 10, artists: 130, reason: `68th Annual, excellent ROI. Resort market attracts wealthy vacationers.` },
+                { name: `Burr Ridge Art Fair`, location: `Burr Ridge, Illinois`, boothFee: 475, appFee: 25, income: 156829, applicants: 100, exempt: 12, artists: 67, reason: `Wealthy Chicago suburb, good for newbies, same weekend.` },
+                { name: `Printer's Row Art Fest`, location: `Chicago, Illinois`, boothFee: 600, appFee: 30, income: 82429, applicants: 200, exempt: 12, artists: 97, reason: `9th Annual, Chicago South Loop near Printer's Row Park.` }
+            ]},
+            { date: `AUGUST 21–22, 2027`, options: [
+                { name: `West Loop Art Fest`, location: `Chicago, Illinois`, boothFee: 550, appFee: 35, income: 82429, applicants: 300, exempt: null, artists: 150, reason: `Fulton Market/West Loop, trendy high-foot-traffic district.` },
+                { name: `Evanston Art & Big Fork Festival`, location: `Evanston, Illinois`, boothFee: 675, appFee: 35, income: 95766, applicants: 250, exempt: 12, artists: 140, reason: `14th Annual, Northwestern University town.` },
+                { name: `Oconomowoc Festival of the Arts`, location: `Oconomowoc, Wisconsin`, boothFee: 350, appFee: 40, income: 106425, applicants: 300, exempt: 12, artists: 120, reason: `Community tradition since 1970, lower cost than West Loop or Evanston.` }
+            ]},
+            { date: `AUGUST 28–30, 2027`, options: [
+                { name: `Bucktown Arts Fest`, location: `Chicago, Illinois`, boothFee: 390, appFee: null, income: 82429, applicants: 250, exempt: 0, artists: 200, reason: `39-year tradition. Established neighborhood draw, proven community engagement. Application fee not published on source page.` },
+                { name: `Port Clinton Art Festival`, location: `Highland Park, Illinois`, boothFee: 950, appFee: 60, income: 168094, applicants: 440, exempt: 19, artists: 226, reason: `44th Annual, 100,000+ attendees — largest show in the dataset, higher cost.` }
+            ]},
+            { date: `SEPTEMBER 4–6, 2027`, options: [
+                { name: `Third Ward Art Festival`, location: `Milwaukee, Wisconsin`, boothFee: 750, appFee: 40, income: 54234, applicants: 400, exempt: 18, artists: 220, reason: `15th Annual, Labor Day weekend, Amdur Productions. Larger capacity than its Lake Forest, IL counterpart.` },
+                { name: `Art Fair on the Square`, location: `Lake Forest, Illinois`, boothFee: 450, appFee: 35, income: 229421, applicants: 300, exempt: 10, artists: 120, reason: `72nd Annual, Deer Path Art League, overlapping weekend.` }
+            ]},
+            { date: `SEPTEMBER 11–13, 2027`, options: [
+                { name: `Wausau Festival of Arts`, location: `Wausau, Wisconsin`, boothFee: 180, appFee: 40, income: 64389, applicants: 200, exempt: 17, artists: 130, reason: `45K+ attendees, best ROI of the season. Regional draw, high conversion potential.` },
+                { name: `Art on the Fox Algonquin`, location: `Algonquin, Illinois`, boothFee: 495, appFee: 25, income: 134525, applicants: 100, exempt: 10, artists: 54, reason: `7th Annual, Amdur Productions, overlapping weekend.` }
+            ]},
+            { date: `SEPTEMBER 18–19, 2027`, options: [] },
+            { date: `SEPTEMBER 25–26, 2027`, options: [
+                { name: `Edgewater Arts Festival`, location: `Chicago, Illinois`, boothFee: 495, appFee: 25, income: 82429, applicants: null, exempt: 10, artists: null, reason: `Debut Amdur Productions festival in Edgewater. Note: actual date is Sept 25–26, not Aug 29–30 as previously mis-paired with Bucktown.` }
+            ]},
+            { date: `OCTOBER 9–10, 2027`, options: [
+                { name: `City of Lakes Art Fair`, location: `Minneapolis, Minnesota`, boothFee: 300, appFee: 35, income: 80846, applicants: 400, exempt: 3, artists: 175, reason: `3rd annual, Homespun Events. The designated Minneapolis pick — no other CSV fair falls this weekend.` }
+            ]},
+            { date: `NOVEMBER 14, 2027`, options: [
+                { name: `Michigan Makers Market`, location: `Muskegon, Michigan`, boothFee: 125, appFee: 30, income: 44735, applicants: 150, exempt: 0, artists: 100, reason: `Indoor 1-day event, lowest cost of the season. Good season closer for testing inventory.` }
+            ]}
+        ];
+
+        // combined total used everywhere cost is shown/summed
+        weeks.forEach(week => week.options.forEach(opt => {
+            opt.cost = opt.boothFee + (opt.appFee || 0);
+        }));
+
+        let selections = weeks.map(w => w.options.length > 0 ? 0 : -1);
+        // applying[i][j] = true/false, independent of which choice is selected for display.
+        // Defaults to off everywhere — nothing counts as an application until clicked.
+        let applying = weeks.map(w => w.options.map(() => false));
+        const choiceLabels = ['1ST', '2ND', '3RD'];
+
+        const STORAGE_KEY = 'artFairSchedule2027State';
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ selections, applying }));
+            } catch (e) {
+                // localStorage unavailable (private browsing, etc.) — silently skip persistence
+            }
+        }
+
+        function loadState() {
+            let saved;
+            try {
+                saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            } catch (e) {
+                return;
+            }
+            if (!saved || !Array.isArray(saved.selections) || !Array.isArray(saved.applying)) return;
+            if (saved.selections.length !== weeks.length || saved.applying.length !== weeks.length) return;
+
+            const validSelections = saved.selections.every((sel, i) =>
+                typeof sel === 'number' && sel >= -1 && sel < Math.max(weeks[i].options.length, 1)
+            );
+            const validApplying = saved.applying.every((arr, i) =>
+                Array.isArray(arr) && arr.length === weeks[i].options.length && arr.every(v => typeof v === 'boolean')
+            );
+            if (!validSelections || !validApplying) return;
+
+            selections = saved.selections;
+            applying = saved.applying;
+        }
+
+        function resetToDefaults() {
+            if (!confirm('Reset all picks back to the recommended defaults? This clears your saved choices.')) return;
+            selections = weeks.map(w => w.options.length > 0 ? 0 : -1);
+            applying = weeks.map(w => w.options.map(() => false));
+            saveState();
+            renderAll();
+        }
+
+        loadState();
+
+        function formatMoney(n) {
+            return '$' + n.toLocaleString('en-US');
+        }
+
+        function renderCard(i) {
+            const week = weeks[i];
+            const sel = selections[i];
+            const card = document.createElement('div');
+
+            if (week.options.length === 0) {
+                card.className = 'fair-card no-options';
+                card.innerHTML = `
+                    <div class="fair-header">
+                        <div class="fair-date">${week.date}</div>
+                        <div class="fair-title">No recommended fair this week</div>
+                        <div class="fair-location">—</div>
+                    </div>
+                    <div class="fair-body">
+                        <div class="fair-reason">
+                            <div class="reason-label">Why No Pick</div>
+                            <div class="reason-text">The only CSV-listed fair this weekend is The Fall Magnificent Mile Art Festival ($975 + $50 app fee, 50 artists) — excluded since Mag Mile is a no-go. No other dated alternative was found for this week.</div>
+                        </div>
+                    </div>`;
+                return card;
+            }
+
+            card.className = 'fair-card' + (sel === -1 ? ' is-off' : '');
+
+            let toggleHtml = '<div class="choice-toggle">';
+            week.options.forEach((opt, idx) => {
+                toggleHtml += `<button class="choice-btn${sel === idx ? ' active' : ''}" data-week="${i}" data-idx="${idx}">${choiceLabels[idx]}</button>`;
+            });
+            toggleHtml += `<button class="choice-btn off-btn${sel === -1 ? ' active' : ''}" data-week="${i}" data-idx="-1">OFF</button>`;
+            toggleHtml += '</div>';
+
+            let bodyHtml;
+            if (sel === -1) {
+                bodyHtml = `<div class="off-message">Not attending this week.</div>`;
+            } else {
+                const opt = week.options[sel];
+                const isApplying = applying[i][sel];
+                bodyHtml = `
+                    <div class="apply-row">
+                        <button class="apply-btn${isApplying ? ' active' : ''}" data-week="${i}" data-opt="${sel}">${isApplying ? '✓ APPLYING' : 'APPLY'}</button>
+                    </div>
+                    <div class="fair-meta">
+                        <div class="meta-item"><div class="meta-label">Booth Fee</div><div class="meta-value">${formatMoney(opt.boothFee)}</div></div>
+                        <div class="meta-item meta-sub"><div class="meta-label">Application Fee</div><div class="meta-value">${opt.appFee === null ? 'N/A' : formatMoney(opt.appFee)}</div></div>
+                        <div class="meta-item"><div class="meta-label">Artists Selected</div><div class="meta-value">${opt.artists === null ? 'N/A' : opt.artists}</div></div>
+                        <div class="meta-item meta-sub"><div class="meta-label">Avg. Applicants/Year</div><div class="meta-value">${opt.applicants === null ? 'N/A' : opt.applicants}</div></div>
+                        <div class="meta-item meta-sub"><div class="meta-label">Exempt / Invited Back</div><div class="meta-value">${opt.exempt === null ? 'N/A' : opt.exempt}</div></div>
+                        <div class="meta-item meta-sub"><div class="meta-label">Median Income</div><div class="meta-value">${formatMoney(opt.income)}</div></div>
+                    </div>
+                    <div class="fair-reason">
+                        <div class="reason-label">Why This Fair</div>
+                        <div class="reason-text">${opt.reason}</div>
+                    </div>`;
+            }
+
+            const headerTitle = sel === -1 ? week.options[0].name : week.options[sel].name;
+            const headerLocation = sel === -1 ? week.options[0].location : week.options[sel].location;
+
+            card.innerHTML = `
+                <div class="fair-header">
+                    <div class="fair-date">${week.date}</div>
+                    <div class="fair-title">${headerTitle}</div>
+                    <div class="fair-location">${headerLocation}</div>
+                </div>
+                <div class="fair-body">
+                    ${toggleHtml}
+                    ${bodyHtml}
+                </div>`;
+
+            return card;
+        }
+
+        function renderAll() {
+            const grid = document.getElementById('fairsGrid');
+            grid.innerHTML = '';
+            weeks.forEach((w, i) => grid.appendChild(renderCard(i)));
+            updateTotals();
+        }
+
+        function computeTotals() {
+            let boothTotal = 0, appFeeTotal = 0, totalArtists = 0, fairsSelected = 0, weeksOff = 0, applicationsCount = 0;
+
+            weeks.forEach((week, i) => {
+                if (week.options.length === 0) return;
+
+                const sel = selections[i];
+                if (sel === -1) {
+                    weeksOff++;
+                } else {
+                    const opt = week.options[sel];
+                    boothTotal += opt.boothFee;
+                    if (opt.artists !== null) totalArtists += opt.artists;
+                    fairsSelected++;
+                }
+
+                week.options.forEach((opt, idx) => {
+                    if (applying[i][idx]) {
+                        applicationsCount++;
+                        if (opt.appFee !== null) appFeeTotal += opt.appFee;
+                    }
+                });
+            });
+
+            return {
+                boothTotal, appFeeTotal, combinedTotal: boothTotal + appFeeTotal,
+                totalArtists, fairsSelected, weeksOff, applicationsCount
+            };
+        }
+
+        function updateTotals() {
+            const t = computeTotals();
+            document.getElementById('statBooth').textContent = formatMoney(t.boothTotal);
+            document.getElementById('statAppFees').textContent = formatMoney(t.appFeeTotal);
+            document.getElementById('statCombined').textContent = formatMoney(t.combinedTotal);
+            document.getElementById('statFairs').textContent = t.fairsSelected;
+            document.getElementById('statArtists').textContent = t.totalArtists.toLocaleString('en-US');
+            document.getElementById('statOff').textContent = t.weeksOff;
+        }
+
+        document.getElementById('fairsGrid').addEventListener('click', function (e) {
+            const choiceBtn = e.target.closest('.choice-btn');
+            if (choiceBtn) {
+                const weekIdx = parseInt(choiceBtn.dataset.week, 10);
+                const choiceIdx = parseInt(choiceBtn.dataset.idx, 10);
+                selections[weekIdx] = choiceIdx;
+
+                const grid = document.getElementById('fairsGrid');
+                grid.replaceChild(renderCard(weekIdx), grid.children[weekIdx]);
+                updateTotals();
+                saveState();
+                return;
+            }
+
+            const applyBtn = e.target.closest('.apply-btn');
+            if (applyBtn) {
+                const weekIdx = parseInt(applyBtn.dataset.week, 10);
+                const optIdx = parseInt(applyBtn.dataset.opt, 10);
+                applying[weekIdx][optIdx] = !applying[weekIdx][optIdx];
+
+                const grid = document.getElementById('fairsGrid');
+                grid.replaceChild(renderCard(weekIdx), grid.children[weekIdx]);
+                updateTotals();
+                saveState();
+            }
+        });
+
+        function csvField(val) {
+            const s = String(val);
+            if (/[",\n]/.test(s)) {
+                return '"' + s.replace(/"/g, '""') + '"';
+            }
+            return s;
+        }
+
+        function exportToCsv() {
+            const headers = [
+                'Date', 'Fair Name', 'Location', 'Selected Choice', 'Applying',
+                'Booth Fee', 'Application Fee', 'Artists Selected', 'Avg Applicants/Year',
+                'Exempt/Invited Back', 'Median Income'
+            ];
+            const rows = [headers];
+
+            weeks.forEach((week, i) => {
+                if (week.options.length === 0) {
+                    rows.push([week.date, 'No recommended fair this week', '—', '', '', '', '', '', '', '', '']);
+                    return;
+                }
+
+                const sel = selections[i];
+
+                week.options.forEach((opt, idx) => {
+                    const isSelected = sel === idx;
+                    const isApplying = applying[i][idx];
+                    if (!isSelected && !isApplying) return;
+
+                    rows.push([
+                        week.date,
+                        opt.name,
+                        opt.location,
+                        isSelected ? choiceLabels[idx] : '',
+                        isApplying ? 'Yes' : 'No',
+                        opt.boothFee,
+                        opt.appFee === null ? 'N/A' : opt.appFee,
+                        opt.artists === null ? 'N/A' : opt.artists,
+                        opt.applicants === null ? 'N/A' : opt.applicants,
+                        opt.exempt === null ? 'N/A' : opt.exempt,
+                        opt.income
+                    ]);
+                });
+
+                if (sel === -1) {
+                    rows.push([week.date, week.options[0].name + ' (not attending)', week.options[0].location, 'OFF', 'No', '', '', '', '', '', '']);
+                }
+            });
+
+            const t = computeTotals();
+            rows.push([]);
+            rows.push(['TOTALS']);
+            rows.push(['Booth Fee Total', formatMoney(t.boothTotal)]);
+            rows.push(['Application Fees Total', formatMoney(t.appFeeTotal)]);
+            rows.push(['Combined Total', formatMoney(t.combinedTotal)]);
+            rows.push(['Fairs Selected', t.fairsSelected]);
+            rows.push(['Applications Marked', t.applicationsCount]);
+            rows.push(['Artists Reached (selected shows)', t.totalArtists]);
+            rows.push(['Weeks With No Pick', t.weeksOff]);
+
+            const csvContent = rows.map(row => row.map(csvField).join(',')).join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'art-fair-schedule-2027-picks.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        document.getElementById('exportCsvBtn').addEventListener('click', exportToCsv);
+        document.getElementById('resetBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+            resetToDefaults();
+        });
+
+        (function () {
+            const statsBar = document.getElementById('scheduleStatsBar');
+            let lastScrollY = window.scrollY;
+
+            window.addEventListener('scroll', function () {
+                const currentScrollY = window.scrollY;
+                const scrollingDown = currentScrollY > lastScrollY;
+
+                if (scrollingDown && currentScrollY > 80) {
+                    statsBar.classList.add('stats-hidden');
+                } else {
+                    statsBar.classList.remove('stats-hidden');
+                }
+
+                lastScrollY = currentScrollY;
+            }, { passive: true });
+        })();
+
+        renderAll();
+    </script>
+</body>
+</html>
