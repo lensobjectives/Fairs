@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Third-Party Loophole</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #11161c;
+    --surface: #182028;
+    --surface-2: #1f2830;
+    --ink: #e9e4d9;
+    --ink-dim: #8b95a1;
+    --ink-faint: #5d6672;
+    --accent: #c98a3b;
+    --accent-ink: #1b1309;
+    --rule: rgba(233, 228, 217, 0.14);
+    --rule-strong: rgba(233, 228, 217, 0.26);
+    --shadow: rgba(0, 0, 0, 0.35);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #eef0ec;
+      --surface: #ffffff;
+      --surface-2: #e3e6df;
+      --ink: #171c22;
+      --ink-dim: #566069;
+      --ink-faint: #8a929b;
+      --accent: #a8631f;
+      --accent-ink: #fff8ee;
+      --rule: rgba(23, 28, 34, 0.12);
+      --rule-strong: rgba(23, 28, 34, 0.22);
+      --shadow: rgba(23, 28, 34, 0.1);
+    }
+  }
+
+  :root[data-theme="light"] {
+    --bg: #eef0ec;
+    --surface: #ffffff;
+    --surface-2: #e3e6df;
+    --ink: #171c22;
+    --ink-dim: #566069;
+    --ink-faint: #8a929b;
+    --accent: #a8631f;
+    --accent-ink: #fff8ee;
+    --rule: rgba(23, 28, 34, 0.12);
+    --rule-strong: rgba(23, 28, 34, 0.22);
+    --shadow: rgba(23, 28, 34, 0.1);
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #11161c;
+    --surface: #182028;
+    --surface-2: #1f2830;
+    --ink: #e9e4d9;
+    --ink-dim: #8b95a1;
+    --ink-faint: #5d6672;
+    --accent: #c98a3b;
+    --accent-ink: #1b1309;
+    --rule: rgba(233, 228, 217, 0.14);
+    --rule-strong: rgba(233, 228, 217, 0.26);
+    --shadow: rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+
+  a { color: var(--accent); }
+
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 72px 24px 120px;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .eyebrow .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: none;
+  }
+
+  h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-optical-sizing: auto;
+    font-weight: 500;
+    font-size: clamp(2.1rem, 5vw, 3.1rem);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    margin: 0 0 20px;
+    text-wrap: balance;
+  }
+
+  .dek {
+    font-size: 1.15rem;
+    color: var(--ink-dim);
+    max-width: 62ch;
+    margin: 0 0 40px;
+    text-wrap: balance;
+  }
+
+  .masthead {
+    border-bottom: 1px solid var(--rule-strong);
+    padding-bottom: 36px;
+    margin-bottom: 48px;
+  }
+
+  h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 500;
+    font-size: 1.55rem;
+    letter-spacing: -0.005em;
+    margin: 64px 0 20px;
+    text-wrap: balance;
+  }
+
+  h2 .num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6em;
+    color: var(--accent);
+    font-weight: 500;
+    margin-right: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  p { margin: 0 0 20px; max-width: 68ch; }
+  ul { margin: 0 0 20px; padding-left: 1.3em; max-width: 68ch; }
+  li { margin-bottom: 10px; }
+  li:last-child { margin-bottom: 0; }
+  strong { color: var(--ink); font-weight: 600; }
+
+  code, .kbd {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.88em;
+    background: var(--surface-2);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 0.1em 0.45em;
+    white-space: nowrap;
+  }
+
+  .callout {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 22px 26px;
+    margin: 28px 0 32px;
+    box-shadow: 0 10px 28px -18px var(--shadow);
+  }
+
+  .callout p:last-child { margin-bottom: 0; }
+
+  .callout .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  /* flow diagram */
+  .flow {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 30px 26px 26px;
+    margin: 32px 0 36px;
+  }
+
+  .flow-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 20px;
+  }
+
+  .flow-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .flow-box {
+    background: var(--surface-2);
+    border: 1px solid var(--rule-strong);
+    border-radius: 7px;
+    padding: 12px 14px;
+    font-size: 0.92rem;
+  }
+
+  .flow-box .site {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .flow-box .via {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--ink-dim);
+    margin-top: 4px;
+  }
+
+  .flow-arrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .flow-hub {
+    grid-column: 1 / -1;
+    justify-self: center;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-radius: 7px;
+    padding: 10px 18px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin: 4px 0 2px;
+  }
+
+  .flow-caption {
+    font-size: 0.86rem;
+    color: var(--ink-dim);
+    margin: 18px 0 0;
+    max-width: none;
+  }
+
+  /* timeline */
+  .timeline {
+    position: relative;
+    margin: 28px 0 8px;
+    padding-left: 28px;
+    border-left: 2px solid var(--rule-strong);
+  }
+
+  .tl-item {
+    position: relative;
+    padding-bottom: 28px;
+  }
+
+  .tl-item:last-child { padding-bottom: 0; }
+
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -34px;
+    top: 4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+  }
+
+  .tl-year {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .tl-item p { margin-bottom: 0; max-width: 64ch; }
+
+  hr.div {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 56px 0;
+  }
+
+  .closing {
+    font-size: 1.05rem;
+    color: var(--ink);
+    margin-top: 8px;
+  }
+
+  footer.colophon {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 560px) {
+    .flow-row { grid-template-columns: 1fr; }
+    .flow-arrow { transform: rotate(90deg); margin: 2px 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="masthead">
+    <div class="eyebrow"><span class="dot"></span>Computer History — Entry No. 001</div>
+    <h1>The Third-Party Loophole</h1>
+    <p class="dek">How a one-line design decision from 1994 — "a cookie belongs to whoever's server set it" — quietly became the mechanism for tracking a user across the entire web, thirty years before anyone finished arguing about what to do about it.</p>
+  </div>
+
+  <h2><span class="num">01</span>The Original, Boring Purpose</h2>
+  <p>Lou Montulli, an engineer at Netscape, invented the HTTP cookie in 1994 to solve one specific, mundane problem: an e-commerce client wanted a shopping cart that remembered what you'd added to it as you clicked from page to page. Plain HTTP has no concept of "this request and that request came from the same visitor" — so without something bolted on, every click would look like a brand-new anonymous stranger walking in.</p>
+  <p>The design was deliberately narrow in scope:</p>
+  <ul>
+    <li>A server sends <code>Set-Cookie: cart=abc123</code> in a response.</li>
+    <li>The browser stores that string, tagged with the domain that set it.</li>
+    <li>On every future request <strong>to that same domain</strong>, the browser automatically attaches <code>Cookie: cart=abc123</code>.</li>
+    <li>Only the domain that set a cookie can read it back. A cookie set by <code>amazon.com</code> is invisible to <code>ebay.com</code> and vice versa.</li>
+  </ul>
+  <p>That last rule — only the setting domain can read its own cookie — is the entire privacy model cookies originally had. It's a reasonable model for a shopping cart. It turned out to have a loophole the moment advertising entered the picture.</p>
+  <p>This behavior was later formalized in RFC&nbsp;2109 (1997) and eventually RFC&nbsp;6265 (2011), but the mechanism itself was live in Netscape within months of being invented, with zero standards body involved yet.</p>
+
+  <h2><span class="num">02</span>The Loophole: Third-Party Cookies</h2>
+  <p>The rule "only the domain that set a cookie can read it" sounds airtight until you ask: what counts as <em>the domain that set it</em> when a page embeds content from somewhere else?</p>
+
+  <div class="flow">
+    <div class="flow-title">How one ad network sees you on two unrelated sites</div>
+    <div class="flow-row">
+      <div class="flow-box"><div class="site">nytimes.com</div><div class="via">embeds a banner ad</div></div>
+      <div class="flow-arrow">request →</div>
+      <div class="flow-box"><div class="site">doubleclick.net</div><div class="via">sets Cookie: id=4471</div></div>
+    </div>
+    <div class="flow-hub">↓ same browser, same cookie, later that day ↓</div>
+    <div class="flow-row">
+      <div class="flow-box"><div class="site">espn.com</div><div class="via">embeds a different ad</div></div>
+      <div class="flow-arrow">request →</div>
+      <div class="flow-box"><div class="site">doubleclick.net</div><div class="via">reads back id=4471</div></div>
+    </div>
+    <p class="flow-caption">Neither site told the ad network anything about you. The browser's own "send the cookie back to whoever set it" rule did the cross-site linking for free — because both requests genuinely went to doubleclick.net, not to the page you thought you were reading.</p>
+  </div>
+
+  <p>This is the entire mechanism. No hacking, no browser bug — just the predictable consequence of "ads are embedded content from a third party, and cookies belong to whoever's server actually responds," scaled up across the whole ad-supported web.</p>
+  <p>DoubleClick (founded 1996, acquired by Google in 2008) was the company that industrialized this, but the technique itself is generic to any third-party script or image embedded widely enough — which is why so many unrelated companies ended up running tracking infrastructure this way.</p>
+
+  <h2><span class="num">03</span>How Ad Networks Actually Built Profiles</h2>
+  <p>Once a tracker has a consistent ID attached to your browser across many sites, the profile-building is almost incidental — each ad request already carries useful context for free:</p>
+  <ul>
+    <li><strong>Which site you're on</strong> — the referring page, visible to the ad server.</li>
+    <li><strong>What's on that page</strong> — ad slots are usually sold by content category, so just knowing which ad unit loaded tells the network roughly what you were reading.</li>
+    <li><strong>Timestamp and frequency</strong> — how often you visit, at what times, in what sequence.</li>
+    <li><strong>IP address and User-Agent string</strong> — rough location, device type, browser.</li>
+  </ul>
+
+  <div class="callout">
+    <span class="label">The compounding effect</span>
+    <p>Combine thousands of these individually-meaningless signals across months, and a profile emerges: "this ID reads financial news on weekday mornings, shops for strollers on weekends, and is probably in the Chicago metro area." None of that required a form, a login, or an "I agree" click — it fell out of the ad-serving mechanics themselves.</p>
+  </div>
+
+  <p>Two refinements made this more powerful through the 2000s and 2010s:</p>
+  <ul>
+    <li><strong>Tracking pixels / web beacons</strong> — a 1×1 transparent image embedded purely to trigger a request to a tracking server, with no visible ad at all. Used even on pages with no banner ads, including inside marketing emails (did you open it? did you click?).</li>
+    <li><strong>Cookie syncing</strong> — different ad networks don't share a cookie namespace, so networks built explicit handshakes effectively exchanging <code>my ID 4471 = your ID 9823</code>, merging data across competitors, often several layers deep in a real-time bidding auction that resolves in the milliseconds before a page finishes loading.</li>
+  </ul>
+
+  <h2><span class="num">04</span>Zombie Cookies and Fingerprinting</h2>
+  <p>As users and browsers started clearing or blocking cookies, the tracking industry didn't stop — it found workarounds, each more aggressive than the last:</p>
+  <ul>
+    <li><strong>Supercookies / Flash Local Shared Objects</strong> — Adobe Flash had its own storage mechanism most users didn't know existed and couldn't clear from normal browser settings. Trackers stashed the same ID there as a backup.</li>
+    <li><strong>Zombie cookies</strong> — the 2010 "evercookie" research demonstrated trackers storing the same ID redundantly in half a dozen places at once, so clearing any one location just caused it to respawn from whichever copy survived.</li>
+    <li><strong>Browser fingerprinting</strong> — when cookie IDs became unreliable, trackers pivoted to identifying your browser without storing anything at all: screen resolution, installed fonts, timezone, canvas-rendering quirks, combined into a signature specific enough to usually identify one machine — with nothing to "clear," because nothing was ever written to your device.</li>
+  </ul>
+  <p>This arms race is the direct reason modern "clear your cookies" advice feels increasingly hollow — a meaningful fraction of tracking infrastructure no longer depends on cookies surviving at all.</p>
+
+  <h2><span class="num">05</span>The Backlash Timeline</h2>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-year">2000</div>
+      <p>The FTC investigates DoubleClick after it announces plans to merge anonymous browsing profiles with real names and addresses from an offline marketing database — an early, concrete sign that "anonymous" tracking data could become personally identifiable.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2002 / 2009</div>
+      <p>The EU's ePrivacy Directive, amended in 2009, requires informed consent for non-essential cookies — the direct ancestor of every "Accept Cookies" banner.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2011</div>
+      <p>EU enforcement kicks in. Consent banners spread across the web — meant as genuine consent, widely criticized since as a rubber-stamp dark pattern.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2013</div>
+      <p>Edward Snowden's NSA disclosures aren't about cookies specifically, but they reset public assumptions about digital surveillance generally.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2016 / 2018</div>
+      <p>The EU's GDPR is adopted in 2016, enforced from 2018 — raising the legal stakes for any personal data collection, cookies included but far broader in scope.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2018</div>
+      <p>The Facebook–Cambridge Analytica scandal breaks. Not a cookie story specifically, but the same underlying pattern — quiet profile-building feeding targeting you never agreed to — becomes front-page news.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2020</div>
+      <p>California's CCPA takes effect, giving US residents GDPR-like rights for the first time.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2017 → 2020</div>
+      <p>Browsers start fighting back directly: Safari's Intelligent Tracking Prevention (2017), Firefox's Enhanced Tracking Protection (2019), and Chrome announcing a third-party-cookie phase-out via a new "Privacy Sandbox" framework (2020).</p>
+    </div>
+  </div>
+
+  <h2><span class="num">06</span>Where Things Stand Today</h2>
+  <p>Chrome's phase-out was delayed repeatedly — originally targeted for 2022, pushed to 2023, then 2024 — and in 2024 Google reversed course entirely, announcing it would <strong>not</strong> fully deprecate third-party cookies after all, instead rolling out a browser-level prompt letting users choose. Chrome is the dominant browser, so this one decision effectively determines how much of a 1996-era mechanism survives for the broader web, regardless of what Safari and Firefox already did on their own.</p>
+  <p>Meanwhile, the industry built a parallel system in case cookies really do go away: <strong>server-side tracking</strong> (routing tracking calls through a site's own server, sidestepping a lot of browser-level blocking) and Google's own <strong>Privacy Sandbox APIs</strong>, like the Topics API, which try to give advertisers coarse interest categories without handing over a raw cross-site identifier at all.</p>
+
+  <h2><span class="num">07</span>How Server-Side Tracking Actually Routes Around Blocking</h2>
+  <p>Browser-level blocking (Safari's ITP, Firefox's ETP) works by checking <em>whose domain a request is going to, relative to the page you're on</em> — it has no way to see what happens after that request leaves the browser. Server-side tracking exploits exactly that blind spot.</p>
+
+  <div class="flow">
+    <div class="flow-title">Blocked vs. routed around</div>
+    <div class="flow-row">
+      <div class="flow-box"><div class="site">nytimes.com</div><div class="via">loads a tracker directly</div></div>
+      <div class="flow-arrow">request →</div>
+      <div class="flow-box"><div class="site">adnetwork.com</div><div class="via">third-party — blocked by ITP/ETP</div></div>
+    </div>
+    <div class="flow-hub">↓ instead, insert a same-looking domain in front ↓</div>
+    <div class="flow-row">
+      <div class="flow-box"><div class="site">metrics.nytimes.com</div><div class="via">looks first-party to the browser</div></div>
+      <div class="flow-arrow">server-to-server →</div>
+      <div class="flow-box"><div class="site">adnetwork.com</div><div class="via">never touches the browser at all</div></div>
+    </div>
+    <p class="flow-caption">Nothing about the data collection changes — the ad network still gets the same information. What changes is that the browser's blocking logic, which can only reason about first-party vs. third-party domain, now sees a same-domain request the whole way through, because the real third party moved one hop further back, onto infrastructure the browser never inspects.</p>
+  </div>
+
+  <p>This is a real, named product pattern — Google sells it as "server-side tagging" via a server-side Google Tag Manager container — not a hypothetical workaround.</p>
+
+  <div class="callout">
+    <span class="label">This requires the publisher's cooperation</span>
+    <p>It isn't something a tracker can impose from outside. Setting up <code>metrics.nytimes.com</code> requires DNS changes only the site's own domain administrators can make, server infrastructure the site has to run or pay a vendor to run on their behalf, and ongoing engineering effort to maintain the proxy. A publisher does this deliberately, almost always because ad revenue depends on reliable measurement, and third-party cookie blocking directly threatens that.</p>
+  </div>
+
+  <p>Stripped to its essentials, a minimal DIY version of this pattern is just:</p>
+  <ul>
+    <li><strong>A subdomain you control</strong> (e.g. <code>m.yoursite.com</code>), pointed at a server you run — a real server, or something lightweight like a Cloudflare Worker or a Vercel serverless function.</li>
+    <li><strong>Pages call that subdomain instead of the real vendor</strong> — <code>&lt;script src="m.yoursite.com/collect"&gt;</code> instead of pointing straight at the vendor's own domain.</li>
+    <li><strong>The server forwards the request onward</strong> — server-to-server, no browser involved, same payload, to the real analytics endpoint.</li>
+    <li><strong>Any cookie comes back through your domain</strong>, so the browser stores it as an ordinary first-party cookie.</li>
+    <li><strong>Optionally, you control what gets forwarded</strong> — since the request passes through your own server first, you could filter or anonymize fields before relaying, the one genuinely legitimate privacy upside of this pattern.</li>
+  </ul>
+
+  <p>The categories of data a site owner sees don't change versus a normal analytics setup — page views, referral source, cart behavior, returning-visitor patterns. The one genuinely new thing: because the site now runs the collection server itself, the raw request hits that server first, before it's even forwarded anywhere — meaning the operator technically has access to everything in that raw request (IP address, exact timestamp, full user-agent string) independent of whatever the vendor's own dashboard chooses to show. That's both the point — more resilient data collection — and the risk: the site is now the one holding raw visitor data, with whatever responsibility that carries.</p>
+
+  <h2><span class="num">08</span>Heat Maps and Session Replay: A Related, More Invasive Category</h2>
+  <p>Heat maps and session-replay tools (Hotjar, Microsoft Clarity, Crazy Egg, FullStory) are a different category of tool than pageview analytics, but they plug into the same infrastructure and face the same blocking fight.</p>
+  <ul>
+    <li><strong>What they capture</strong> — not just "visited a page," but raw DOM events: every mouse movement, click location, scroll depth, how long someone hovers over something. Some go as far as full session replay — a video-like playback of a cursor moving around the site, sometimes capturing form-field input if it isn't explicitly masked.</li>
+    <li><strong>How it's collected</strong> — a JS snippet listens to those browser events locally, batches them, and periodically ships the batch to the vendor's server (e.g. <code>script.hotjar.com</code>) — mechanically the same shape as the ad-tracking case, just carrying far richer behavioral data.</li>
+    <li><strong>Does it get blocked the same way?</strong> Yes — ad blockers like uBlock Origin and Privacy Badger specifically blocklist known heat-map/session-replay domains by name. The same server-side-proxy trick above can route these requests through a first-party-looking subdomain too; some vendors offer it as a supported option, usually marketed as "improving data accuracy" rather than "evading ad blockers," even though it's the same mechanism.</li>
+  </ul>
+
+  <div class="callout">
+    <span class="label">Why it's a bigger deal legally</span>
+    <p>Because it can capture so much more than "page visited," session-replay tools have drawn lawsuits in the US under old wiretapping statutes (such as the California Invasion of Privacy Act) — the argument being that silently recording someone's exact on-screen behavior is meaningfully different from counting a pageview. Several companies have settled suits over exactly this. Heat maps sit at a more legally sensitive point on the same spectrum as everything above — same delivery mechanism, much higher information density, correspondingly more scrutiny.</p>
+  </div>
+
+  <hr class="div">
+
+  <p class="closing">The short version: the original 1994 design decision — a cookie belongs to whoever's server set it — was reasonable for its one intended use case, became an industrial-scale tracking loophole the moment ads turned every page into a patchwork of third-party requests, and thirty years later the industry, regulators, and browser vendors are still actively fighting over how much of that loophole gets to survive.</p>
+
+  <footer class="colophon">
+    <span>Computer History — Entry No. 001</span>
+    <span>Subject: HTTP cookies, 1994–present</span>
+  </footer>
+</div>
+</body>
+</html>
