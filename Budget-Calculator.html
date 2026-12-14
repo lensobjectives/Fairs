@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan Your Budget</title>
+<meta name="claude:search" content="A budget calculator for hero photography, hero video and combined photo and video packages. In separate photography, video and combined sections, pick a Bronze, Silver or Gold package from a dropdown, see a bulleted list of what that package includes, enter how many items, and see the subtotal, savings from combining photo and video, bulk discount, project minimum and deposit. Black page with gold type, like a price quote or estimate tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#000;--panel:#0d0c0a;--ink:#f4f1ea;--dim:#a8a296;--gold:#ffcc00;--line:#977400;--soft:#2a2418}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "EB Garamond","Adobe Garamond Pro",Garamond,Georgia,serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+header{display:flex;align-items:center;gap:16px;padding-block:28px 8px;max-width:1240px;margin:auto}
+header img{width:52px;height:52px}
+header span{color:var(--dim);font-size:16px}
+h1,h2{font-family:"Cormorant Garamond","Ogg",Georgia,serif;font-weight:300;color:var(--gold);line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:28px;margin-bottom:14px}
+.intro{color:var(--dim);max-width:62ch;margin:10px 0 0}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);max-width:1240px;margin:auto;padding-block:24px 56px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.sec{border:1px solid var(--line);padding:18px 16px 16px;margin-bottom:16px;background:var(--panel)}
+.sec header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 0 10px;margin:0 0 12px;border-bottom:1px solid var(--soft);max-width:none}
+.sec h3{font-family:"Cormorant Garamond","Ogg",Georgia,serif;font-weight:400;font-size:26px;line-height:1.1;color:var(--gold);margin:0}
+.sec header b{font-weight:500;white-space:nowrap}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:12px;align-items:end;margin-bottom:10px}
+.line .amt{grid-column:1/-1}
+.gets{grid-column:1/-1;font-size:16px;columns:2 220px;column-gap:24px}
+.gets p{margin:4px 0 2px;color:var(--gold);break-after:avoid}
+.gets ul{margin:0 0 6px;padding-left:20px}
+.gets li{break-inside:avoid;padding:1px 0}
+.gets li::marker{color:var(--line)}
+label{display:block;font-size:15px;color:var(--gold);margin-bottom:4px}
+select,input{width:100%;height:44px;font:16px "EB Garamond",Georgia,serif;color:var(--ink);background:#000;border:1px solid var(--line);border-radius:0;padding:0 10px}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+select:focus,input:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.amt{display:flex;justify-content:space-between;color:var(--dim);font-size:15px;padding-bottom:6px}
+.amt b{color:var(--ink);font-weight:500}
+button{font:16px "EB Garamond",Georgia,serif;cursor:pointer;min-height:44px}
+.rm{width:44px;background:none;border:1px solid var(--soft);color:var(--dim);font-size:22px;line-height:1}
+.rm:hover{color:var(--gold);border-color:var(--line)}
+.add{background:none;border:1px dashed var(--line);color:var(--gold);width:100%;padding:8px 10px}
+.add:hover{background:var(--panel)}
+aside{align-self:start;position:sticky;top:16px;border:1px solid var(--line);padding:24px;background:var(--panel)}
+@media(max-width:820px){aside{position:static}}
+.total{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:clamp(48px,7vw,64px);color:var(--gold);line-height:1;margin:4px 0 6px}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--soft)}
+.rows div span:last-child{white-space:nowrap}
+.rows .save{font-weight:500}
+.rows small{display:block;color:var(--dim);font-size:14px}
+.rows .grand{color:var(--gold);font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;line-height:1.1;border-bottom:0;border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+.rows .note{color:var(--dim);font-size:15px;border:0;display:block}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:20px 0 6px}
+.steps div{border:1px solid var(--soft);padding:8px 4px;text-align:center;font-size:14px;color:var(--dim)}
+.steps div b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;font-weight:400;color:var(--ink)}
+.steps .on{border-color:var(--gold);color:var(--ink);background:#1a1503}
+.steps .on b{color:var(--gold)}
+.hint{color:var(--dim);font-size:15px;margin:6px 0 0}
+.fine{color:var(--dim);font-size:14px;max-width:1240px;margin:auto;padding-block:0 40px}
+@media(prefers-reduced-motion:no-preference){.steps div{transition:background .2s,border-color .2s}}
+</style>
+</head>
+<body>
+<section class="band" style="max-width:1240px;margin:auto;padding-top:36px">
+  <h1>Plan Your Budget</h1>
+  <p class="intro">Choose a package in each section you need, enter how many items, and your estimate updates as you go. Bulk discounts apply automatically to the order total.</p>
+</section>
+<main class="band">
+  <section>
+    <h2>Your order</h2>
+    <div id="lines"></div>
+  </section>
+  <aside aria-live="polite">
+    <h2>Estimated budget</h2>
+    <div class="total" id="total">$0</div>
+    <p class="hint" id="dep"></p>
+    <div class="steps" id="steps"></div>
+    <p class="hint" id="next"></p>
+    <div class="rows" id="rows" style="margin-top:16px"></div>
+  </aside>
+</main>
+<p class="fine band">Estimate only. Prices are per item. Bulk discount is based on the total number of items in the order. $500 minimum per project, with a 50% deposit due on booking.</p>
+<script>
+{
+  const SERVICES = [
+    { id: 'combo', name: 'Combined photo & video', short: 'combined', tiers: [['Bronze', 200], ['Silver', 325], ['Gold', 525]] },
+    { id: 'video', name: 'Video only', short: 'video', tiers: [['Bronze', 150], ['Silver', 250], ['Gold', 400]] },
+    { id: 'photo', name: 'Photography only', short: 'photo', tiers: [['Bronze', 115], ['Silver', 145], ['Gold', 220]] }
+  ];
+  // what each package includes, from the proposal's pricing tables
+  const GETS = {
+    photo: [
+      ['White or black background', 'Cropped for 1 platform', '1 angle', 'Web JPG files', 'No revisions'],
+      ['White, black, colored or gradient background', 'Cropped for all platforms', '1 angle + 1 detail', 'Web JPEG & print TIFF files', '1 round of revisions'],
+      ['White, black, colored or gradient background', 'Cropped for all platforms', '2 angles + 1 detail', 'Web JPEG & print TIFF files', '3 rounds of revisions', 'Website carousel included']
+    ],
+    video: [
+      ['White or black background', '16:9 crop', '360° rotation', 'HDR & SDR video', '1 version'],
+      ['White or black background', 'Multiple crops', '360° rotation with detail shot', 'HDR & SDR video', '1 version', 'Dynamic zooms'],
+      ['Black, white or gradient background', 'Multiple crops', '360° rotation with detail shot', 'HDR & SDR video', '2 versions', 'Dynamic zooms', 'Website carousel included']
+    ]
+  };
+  const ul = (a) => '<ul>' + a.map((x) => '<li>' + x.replace(/&/g, '&amp;') + '</li>').join('') + '</ul>';
+  const gets = (id, t) => id === 'combo'
+    ? '<p>Photography</p>' + ul(GETS.photo[t]) + '<p>Video</p>' + ul(GETS.video[t])
+    : ul(GETS[id][t]);
+  const STEPS =[[1, 0, '1–4'], [5, 5, '5–9'], [10, 11, '10–19'], [20, 18, '20+']];
+  const MIN = 500;
+  const KEY = 'lo-budget-v1';
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  let lines;
+  try { lines = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!Array.isArray(lines) || !lines.length) lines = [{ s: 'photo', t: 1, q: 6 }, { s: 'video', t: 1, q: 2 }];
+  let uid = 0;
+  lines.forEach((l) => { l.k = ++uid; });
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(lines.map(({ s, t, q }) => ({ s, t, q })))); } catch (e) {} }
+  const svc = (id) => SERVICES.find((x) => x.id === id) || SERVICES[0];
+
+  // every section keeps at least one line
+  for (const s of SERVICES) if (!lines.some((l) => l.s === s.id)) lines.push({ s: s.id, t: 0, q: 0, k: ++uid });
+
+  function renderLines() {
+    $('lines').innerHTML = SERVICES.map((s) =>
+      '<section class="sec" data-s="' + s.id + '"><header><h3>' + s.name + '</h3><b id="st-' + s.id + '"></b></header>' +
+      lines.filter((l) => l.s === s.id).map((l) =>
+        '<div class="line" data-k="' + l.k + '">' +
+        '<div><label for="t' + l.k + '">Package</label><select id="t' + l.k + '" data-f="t">' +
+        s.tiers.map((x, i) => '<option value="' + i + '"' + (i === l.t ? ' selected' : '') + '>' + x[0] + ' · ' + fmt(x[1]) + ' per item</option>').join('') + '</select></div>' +
+        '<div><label for="q' + l.k + '">Items</label><input id="q' + l.k + '" data-f="q" type="number" inputmode="numeric" min="0" step="1" value="' + l.q + '"></div>' +
+        '<button class="rm" type="button" data-rm aria-label="Remove this line">×</button>' +
+        '<div class="gets" id="g' + l.k + '"></div>' +
+        '<div class="amt"><span id="d' + l.k + '"></span><b id="a' + l.k + '"></b></div></div>').join('') +
+      '<button class="add" type="button" data-add="' + s.id + '">+ Add another ' + s.short + ' package</button></section>').join('');
+    calc();
+  }
+
+  function calc() {
+    let sub = 0, items = 0, saved = 0;
+    const parts = [], secs = {}, order = (l) => SERVICES.findIndex((x) => x.id === l.s);
+    for (const l of [...lines].sort((a, b) => order(a) - order(b))) {
+      const s = svc(l.s), t = s.tiers[l.t] || s.tiers[0], q = Math.max(0, Math.floor(+l.q || 0));
+      const a = t[1] * q; sub += a; items += q; secs[s.id] = (secs[s.id] || 0) + a;
+      // combined saves the difference from buying the same photo and video package separately
+      const per = s.id === 'combo' ? svc('photo').tiers[l.t][1] + svc('video').tiers[l.t][1] - t[1] : 0;
+      saved += per * q;
+      const d = $('d' + l.k), b = $('a' + l.k), g = $('g' + l.k);
+      if (g && g.dataset.t !== String(l.t)) { g.innerHTML = gets(s.id, s.tiers[l.t] ? l.t : 0); g.dataset.t = l.t; }
+      if (d) d.textContent = q + ' × ' + t[0] + ' at ' + fmt(t[1]) + (per ? ' (saves ' + fmt(per) + ' each)' : '');
+      if (b) b.textContent = fmt(a);
+      if (q) parts.push([s.name + ', ' + t[0] + ' × ' + q, a]);
+    }
+    for (const s of SERVICES) { const e = $('st-' + s.id); if (e) e.textContent = fmt(secs[s.id] || 0); }
+    let step = STEPS[0];
+    for (const s of STEPS) if (items >= s[0]) step = s;
+    const disc = Math.round(sub * step[1]) / 100;
+    const after = sub - disc;
+    const minApplies = items > 0 && after < MIN;
+    const total = items ? Math.max(after, MIN) : 0;
+    $('total').textContent = fmt(total);
+    $('dep').textContent = items ? '50% deposit on booking: ' + fmt(Math.round(total * 50) / 100) : 'Add items to see your estimate.';
+    $('steps').innerHTML = STEPS.map((s) => '<div class="' + (items && s === step ? 'on' : '') + '"><b>' + s[1] + '%</b>' + s[2] + ' items</div>').join('');
+    const nx = STEPS.find((s) => s[0] > items);
+    $('next').textContent = !items ? 'Bulk discount by number of items.' : nx ? (nx[0] - items) + ' more item' + (nx[0] - items === 1 ? '' : 's') + ' to reach ' + nx[1] + '% off.' : 'You have the largest bulk discount.';
+    $('rows').innerHTML = parts.map((p) => '<div><span>' + p[0] + '</span><span>' + fmt(p[1]) + '</span></div>').join('') +
+      '<div><span>Subtotal (' + items + ' item' + (items === 1 ? '' : 's') + ')</span><span>' + fmt(sub) + '</span></div>' +
+      '<div><span>Bulk discount (' + step[1] + '%)</span><span>' + (disc ? '−' + fmt(disc) : fmt(0)) + '</span></div>' +
+      '<div><span>Saved by combining photo &amp; video<small>Already in the combined prices</small></span><span>' + fmt(saved) + '</span></div>' +
+      '<div class="save"><span>Total saved</span><span>' + fmt(disc + saved) + '</span></div>' +
+      (minApplies ? '<div><span>Project minimum applied<small>Orders under ' + fmt(MIN) + ' are billed at ' + fmt(MIN) + '</small></span><span>+' + fmt(total - after) + '</span></div>' : '') +
+      '<div class="grand"><span>Total</span><span>' + fmt(total) + '</span></div>';
+    save();
+  }
+
+  $('lines').addEventListener('input', (e) => {
+    const row = e.target.closest('.line'); if (!row) return;
+    const l = lines.find((x) => x.k === +row.dataset.k), f = e.target.dataset.f;
+    if (f === 'q') { l.q = e.target.value; calc(); }
+  });
+  $('lines').addEventListener('change', (e) => {
+    const row = e.target.closest('.line'); if (!row) return;
+    const l = lines.find((x) => x.k === +row.dataset.k);
+    if (e.target.dataset.f === 't') { l.t = +e.target.value; calc(); }
+  });
+  $('lines').addEventListener('click', (e) => {
+    const add = e.target.closest('[data-add]');
+    if (add) {
+      const l = { s: add.dataset.add, t: 0, q: 1, k: ++uid };
+      lines.push(l); renderLines(); $('t' + l.k).focus(); return;
+    }
+    if (!e.target.closest('[data-rm]')) return;
+    const k = +e.target.closest('.line').dataset.k, l = lines.find((x) => x.k === k);
+    if (lines.filter((x) => x.s === l.s).length > 1) lines = lines.filter((x) => x.k !== k);
+    else { l.t = 0; l.q = 0; }   // the last line of a section is cleared, not removed
+    renderLines();
+  });
+  renderLines();
+}
+</script>
+</body>
+</html>
